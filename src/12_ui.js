@@ -1627,6 +1627,7 @@ async function loadBackgroundMedia(file, restored = false) {
   J.backgroundMedia = el;
   S.project.backgroundName = file.name; S.project.backgroundType = file.type;
   $('bgMediaName').textContent = file.name + (restored ? '（保存データ）' : '');
+  if ($('bgMediaPhoneName')) $('bgMediaPhoneName').textContent = file.name + (restored ? '（保存データ）' : '');
   if (!restored && J.saveBackgroundFile) {
     const saved = await J.saveBackgroundFile(file);
     if (!saved) toast('背景は読み込めましたが、ブラウザ保存に失敗しました。再読み込み後は再選択してください');
@@ -1639,6 +1640,7 @@ async function removeBackgroundMedia() {
   J.backgroundMedia = null; S.project.backgroundName = ''; S.project.backgroundType = '';
   if (J.forgetBackgroundFile) await J.forgetBackgroundFile();
   $('bgMediaName').textContent = 'カスタム背景なし（JPG / PNG / WebP / MP4 / WebM）';
+  if ($('bgMediaPhoneName')) $('bgMediaPhoneName').textContent = 'カスタム背景なし';
   S.need = true; autosave(); draw();
 }
 J.prepareBackgroundFrame = async (t) => {
@@ -1666,6 +1668,7 @@ function bind() {
   $('audioFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadAudioFile(f); });
   $('bgMediaFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) await loadBackgroundMedia(f); });
   $('bgMediaFileTop').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) await loadBackgroundMedia(f); });
+  $('bgMediaFilePhone').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) await loadBackgroundMedia(f); });
   $('btnBgMediaRemove').addEventListener('click', removeBackgroundMedia);
   $('btnTap').addEventListener('click', () => (S.tap ? stopTap() : startTap()));
   $('tapBtn').addEventListener('click', tapNow);
