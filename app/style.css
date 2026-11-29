@@ -453,3 +453,8 @@ button.small.primary { padding: 4px 12px; }
 .drop-hint span { font-size: 12px; opacity: 0.8; }
 .sec-btns { flex-wrap: wrap; justify-content: flex-end; }
 .sec-btns > * { white-space: nowrap; }
+
+/* Phone mode: keep the custom background picker beside export background settings */
+.bg-media-phone { display: none; }
+#app.is-mobile .bg-media-phone { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; }
+#app.is-mobile .bg-media-phone .file { width: 100%; justify-content: center; }
