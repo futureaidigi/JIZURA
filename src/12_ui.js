@@ -260,7 +260,6 @@ function drawCenterGuide(ctx, k) {
 function draw() {
   const c = $('view'), ctx = c.getContext('2d');
   const t0 = performance.now();
-  if (J.backgroundMedia && J.backgroundMedia.tagName === 'VIDEO' && J.backgroundMedia.paused) J.backgroundMedia.play().catch(() => {});
   S.renderer.frame(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
   if (S.plan.centerFree) drawCenterGuide(ctx, c.width / S.plan.W);
   const dt = performance.now() - t0;
@@ -294,14 +293,18 @@ function play() {
   refreshLoopHold();
   if (S.audio) AP.play(S.audio.buffer, S.t, playRate());
   else S.t0 = performance.now() - S.t * 1000 / playRate();
+  const bg = J.backgroundMedia;
+  if (bg && bg.tagName === 'VIDEO') { try { bg.currentTime = S.t % (bg.duration || 1); } catch (e) {} bg.play().catch(() => {}); }
   S.playing = true; $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', '一時停止');
 }
 function pause() {
   S.playing = false; AP.stop();
+  const bg = J.backgroundMedia; if (bg && bg.tagName === 'VIDEO') bg.pause();
   $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', '再生'); S.need = true;
 }
 function seek(t) {
   S.t = J.clamp(t, 0, Math.max(0, S.plan.duration - 1e-3));
+  const bg = J.backgroundMedia; if (bg && bg.tagName === 'VIDEO' && isFinite(bg.duration) && bg.duration > 0) { try { bg.currentTime = S.t % bg.duration; } catch (e) {} }
   if (S.audio) { if (S.playing) AP.play(S.audio.buffer, S.t, playRate()); }
   else S.t0 = performance.now() - S.t * 1000 / playRate();
   refreshLoopHold();
@@ -1620,11 +1623,14 @@ async function loadBackgroundMedia(file, restored = false) {
   el.onload = el.onloadeddata = () => { J.backgroundMedia = el; S.need = true; draw(); };
   el.onerror = () => toast('背景ファイルを読み込めませんでした');
   el.src = bgMediaUrl;
-  if (isVideo) { el.play().catch(() => {}); }
+  if (isVideo) { el.play().catch(() => toast('動画の自動再生ができません。再生ボタンを押してください')); }
   J.backgroundMedia = el;
   S.project.backgroundName = file.name; S.project.backgroundType = file.type;
   $('bgMediaName').textContent = file.name + (restored ? '（保存データ）' : '');
-  if (!restored && J.saveBackgroundFile) await J.saveBackgroundFile(file);
+  if (!restored && J.saveBackgroundFile) {
+    const saved = await J.saveBackgroundFile(file);
+    if (!saved) toast('背景は読み込めましたが、ブラウザ保存に失敗しました。再読み込み後は再選択してください');
+  }
   S.need = true; autosave();
 }
 async function removeBackgroundMedia() {
