@@ -159,12 +159,15 @@ J.STYLES = {
     fonts: { display: ['round', 'gothic_med', 'dela'], serif: ['mincho_light', 'mincho'], body: ['gothic_med'], mono: ['mono'] },
     texture: { grain: 0.25, paper: 0, scan: 0 }, ghost: 0.18,
     bias: {
-      layout: { center: 2.2, gloss: 2, wave: 1.8, stack: 1.4, mixed: 1.2 },
-      enter: { blur: 2.2, type: 1.8, wipe: 1.7, assemble: 1.4, zoom: 1.2 },
-      exit: { drift: 2.2, blur: 1.8, shrink: 1.3, wipe: 1.2 }
+      // Keep lyrics readable over romantic photo backgrounds: prefer compact plates,
+      // clean centered phrases and gentle wave/gloss layouts over busy full-frame designs.
+      layout: { pill: 2.8, labels: 2.1, center: 1.9, gloss: 1.7, wave: 1.35, stack: 0.8, mixed: 0.55, scatter: 0.25, marquee: 0.35, vcols: 0.3 },
+      // Soft, legible entrances; no aggressive glitch or explosive movement.
+      enter: { blur: 2.5, type: 2.2, wipe: 1.9, zoom: 1.35, assemble: 0.8, pop: 0.55, slice: 0.2, scramble: 0.1, flicker: 0.1 },
+      exit: { drift: 2.4, blur: 2.1, wipe: 1.2, shrink: 0.8, explode: 0.1, glitch: 0.05, fall: 0.2 }
     },
-    decor: { blobs: 0.9, rings: 0.8, sparks: 0.5, leaders: 0.5, waveform: 0.4 },
-    hud: false, glow: 0.8,
+    decor: { blobs: 0.35, rings: 0.55, sparks: 0.25, leaders: 0.35, waveform: 0.3 },
+    hud: false, glow: 0.55,
   },
 
 };
