@@ -148,8 +148,27 @@ J.STYLES = {
     bias: { layout: { circle: 1.8, ring: 1.6, pill: 1.4, tile: 1.4, vcols: 1.3 }, enter: { assemble: 1.4, blur: 1.4, zoom: 1.3 }, exit: { explode: 1.4, glitch: 1.4, blur: 1.2 } },
     decor: { rings: 1.4, hud: 0.6, dots: 1 }, hud: false,
   },
+
+  june: {
+    name: 'June Romance', desc: 'Warm peach sunset, rose-pink highlights and soft cinematic lyric motion',
+    schemes: [
+      { bg: '#211A2B', fg: '#FFF6EC', sub: '#F2C9C3', accent: '#FFB36B', accent2: '#F47E9B', ink: '#211A2B', dim: '#35263B', ghostA: '#FFC98F', ghostB: '#F47E9B' },
+      { bg: '#F9D7C4', fg: '#542D3A', sub: '#8C5960', accent: '#D65D75', accent2: '#E99A62', ink: '#542D3A', dim: '#F1C4B2', ghostA: '#E99A62', ghostB: '#A95B83', swap: true },
+      { bg: '#473047', fg: '#FFF2E8', sub: '#E7C2C9', accent: '#FFC078', accent2: '#FF8EAA', ink: '#473047', dim: '#593B53', ghostA: '#FFC078', ghostB: '#FF8EAA' }
+    ],
+    fonts: { display: ['round', 'gothic_med', 'dela'], serif: ['mincho_light', 'mincho'], body: ['gothic_med'], mono: ['mono'] },
+    texture: { grain: 0.25, paper: 0, scan: 0 }, ghost: 0.18,
+    bias: {
+      layout: { center: 2.2, gloss: 2, wave: 1.8, stack: 1.4, mixed: 1.2 },
+      enter: { blur: 2.2, type: 1.8, wipe: 1.7, assemble: 1.4, zoom: 1.2 },
+      exit: { drift: 2.2, blur: 1.8, shrink: 1.3, wipe: 1.2 }
+    },
+    decor: { blobs: 0.9, rings: 0.8, sparks: 0.5, leaders: 0.5, waveform: 0.4 },
+    hud: false, glow: 0.8,
+  },
+
 };
-J.STYLE_ORDER = ['noir', 'crimson', 'caution', 'magenta', 'paper', 'hud', 'mint', 'specimen', 'transit', 'blueprint', 'rouge', 'mono'];
+J.STYLE_ORDER = ['noir', 'crimson', 'caution', 'magenta', 'paper', 'hud', 'mint', 'specimen', 'transit', 'blueprint', 'rouge', 'mono', 'june'];
 
 /* resolve style + user colour/font overrides into an effective style */
 J.resolveStyle = (project) => {
