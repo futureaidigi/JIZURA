@@ -1840,6 +1840,16 @@ function bind() {
   document.querySelectorAll('.themeSel').forEach(el => el.addEventListener('change', () => {
     S.project.themeId = J.THEMES[el.value] ? el.value : null;
     document.querySelectorAll('.themeSel').forEach(x => { x.value = el.value; });
+    if (el.value === 'june_romance') {
+      S.project.title = 'Make a Tuesday Feel Like June';
+      S.project.artist = 'ZOCOLIA MUSIC';
+      $('songTitle').value = S.project.title;
+      $('songArtist').value = S.project.artist;
+      S.project.lang = 'en';
+      $('lyricLang').value = 'en';
+      langNote();
+      toast('June Romance template selected — press おまかせ to apply the romantic look');
+    }
     flushSave();
   }));
   $('fileLrc').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; openLyricFile(f); });
