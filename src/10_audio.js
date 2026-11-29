@@ -113,6 +113,13 @@ J.loadSong = async () => {
     return new File([rec.data], rec.name || 'song', { type: rec.type || '' });
   } catch (e) { return null; }
 };
+J.saveBackgroundFile = async (file) => {
+  try { const db = await IDB.open(), data = await file.arrayBuffer(); await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ name: file.name, type: file.type, data }, 'background'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; }
+};
+J.loadBackgroundFile = async () => {
+  try { const db = await IDB.open(); const rec = await new Promise((res, rej) => { const tx = db.transaction('files', 'readonly'); const q = tx.objectStore('files').get('background'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); return rec && rec.data ? new File([rec.data], rec.name || 'background', { type: rec.type || '' }) : null; } catch (e) { return null; }
+};
+J.forgetBackgroundFile = async () => { try { const db = await IDB.open(); await new Promise(res => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete('background'); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {} };
 J.saveFontData = async (key, data) => {
   try { const db = await IDB.open(); await new Promise((res, rej) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put({ data }, 'font:' + key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; } catch (e) { return false; }
 };

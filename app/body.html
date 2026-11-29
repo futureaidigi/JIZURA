@@ -67,6 +67,15 @@
           <label class="file" title="mp3 / wav / m4a など">曲を読み込む<input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"></label>
           <button id="btnTap" title="曲を再生しながら各行の頭でタップ">タップで同期</button>
         </div>
+        <div class="sec bg-media-sec">
+          <div class="sec-h"><h2>背景画像・動画</h2></div>
+          <div class="row bg-media-actions">
+            <label class="file">画像 / 動画を選択<input id="bgMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime"></label>
+            <button id="btnBgMediaRemove" class="ghost small" type="button">背景を削除</button>
+          </div>
+          <div id="bgMediaName" class="muted audio-name">カスタム背景なし（JPG / PNG / WebP / MP4 / WebM）</div>
+          <small class="muted">選んだ背景はプレビューとMP4書き出しに反映されます。このブラウザに保存されます。</small>
+        </div>
         <div class="fields pro-only">
           <label class="field">BPM<input id="bpm" type="number" min="0" max="300" step="0.1" placeholder="自動"></label>
           <label class="field">開始(秒)<input id="offset" type="number" min="0" step="0.05"></label>

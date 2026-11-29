@@ -293,14 +293,18 @@ function play() {
   refreshLoopHold();
   if (S.audio) AP.play(S.audio.buffer, S.t, playRate());
   else S.t0 = performance.now() - S.t * 1000 / playRate();
+  const bg = J.backgroundMedia;
+  if (bg && bg.tagName === 'VIDEO') { try { bg.currentTime = S.t % (bg.duration || 1); } catch (e) {} bg.play().catch(() => {}); }
   S.playing = true; $('btnPlay').textContent = '❚❚'; $('btnPlay').setAttribute('aria-label', '一時停止');
 }
 function pause() {
   S.playing = false; AP.stop();
+  const bg = J.backgroundMedia; if (bg && bg.tagName === 'VIDEO') bg.pause();
   $('btnPlay').textContent = '▶'; $('btnPlay').setAttribute('aria-label', '再生'); S.need = true;
 }
 function seek(t) {
   S.t = J.clamp(t, 0, Math.max(0, S.plan.duration - 1e-3));
+  const bg = J.backgroundMedia; if (bg && bg.tagName === 'VIDEO' && isFinite(bg.duration) && bg.duration > 0) { try { bg.currentTime = S.t % bg.duration; } catch (e) {} }
   if (S.audio) { if (S.playing) AP.play(S.audio.buffer, S.t, playRate()); }
   else S.t0 = performance.now() - S.t * 1000 / playRate();
   refreshLoopHold();
@@ -824,6 +828,7 @@ async function resetAll() {
   S.project = mergeProject(null); S.project.lyrics = '';
   S.audio = null; if ($('audioFile')) $('audioFile').value = '';
   if (J.forgetSong) await J.forgetSong();
+  await removeBackgroundMedia();
   $('audioName').textContent = audioNameDefault;
   ED.undo = []; ED.redo = []; H.list = []; H.i = -1;
   TL.z = 1; TL.off = 0;
@@ -1605,6 +1610,43 @@ function syncUI() {
 }
 
 /* ---------------- wiring ---------------- */
+let bgMediaUrl = null;
+async function loadBackgroundMedia(file, restored = false) {
+  if (!file || S.exporting) return;
+  const isImage = /^image\//.test(file.type), isVideo = /^video\//.test(file.type);
+  if (!isImage && !isVideo) { toast('画像または MP4 / WebM 動画を選択してください'); return; }
+  if (file.size > 250 * 1024 * 1024) { toast('背景ファイルは250MB以下にしてください'); return; }
+  if (bgMediaUrl) URL.revokeObjectURL(bgMediaUrl);
+  bgMediaUrl = URL.createObjectURL(file);
+  const el = document.createElement(isVideo ? 'video' : 'img');
+  if (isVideo) { el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; }
+  el.onload = el.onloadeddata = () => { J.backgroundMedia = el; S.need = true; draw(); };
+  el.onerror = () => toast('背景ファイルを読み込めませんでした');
+  el.src = bgMediaUrl;
+  if (isVideo) { el.play().catch(() => toast('動画の自動再生ができません。再生ボタンを押してください')); }
+  J.backgroundMedia = el;
+  S.project.backgroundName = file.name; S.project.backgroundType = file.type;
+  $('bgMediaName').textContent = file.name + (restored ? '（保存データ）' : '');
+  if (!restored && J.saveBackgroundFile) {
+    const saved = await J.saveBackgroundFile(file);
+    if (!saved) toast('背景は読み込めましたが、ブラウザ保存に失敗しました。再読み込み後は再選択してください');
+  }
+  S.need = true; autosave();
+}
+async function removeBackgroundMedia() {
+  if (bgMediaUrl) URL.revokeObjectURL(bgMediaUrl); bgMediaUrl = null;
+  if (J.backgroundMedia && J.backgroundMedia.tagName === 'VIDEO') { try { J.backgroundMedia.pause(); } catch (e) {} }
+  J.backgroundMedia = null; S.project.backgroundName = ''; S.project.backgroundType = '';
+  if (J.forgetBackgroundFile) await J.forgetBackgroundFile();
+  $('bgMediaName').textContent = 'カスタム背景なし（JPG / PNG / WebP / MP4 / WebM）';
+  S.need = true; autosave(); draw();
+}
+J.prepareBackgroundFrame = async (t) => {
+  const v = J.backgroundMedia; if (!v || v.tagName !== 'VIDEO' || !isFinite(v.duration) || !v.duration) return;
+  const target = t % v.duration;
+  if (Math.abs(v.currentTime - target) < 0.025 && v.readyState >= 2) return;
+  await new Promise(resolve => { const done = () => { v.removeEventListener('seeked', done); resolve(); }; v.addEventListener('seeked', done, { once: true }); try { v.currentTime = target; } catch (e) { resolve(); } setTimeout(resolve, 1200); });
+};
 function bind() {
   $('lyrics').addEventListener('input', e => { S.project.lyrics = e.target.value; replanSoon(260); });
   $('lyricLang').addEventListener('change', e => {
@@ -1622,6 +1664,8 @@ function bind() {
   $('snap').addEventListener('change', e => { S.project.timing.snap = e.target.checked; replan(); });
   $('btnResetTimes').addEventListener('click', () => { S.project.timing.lineTimes = {}; replan(); });
   $('audioFile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) loadAudioFile(f); });
+  $('bgMediaFile').addEventListener('change', async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) await loadBackgroundMedia(f); });
+  $('btnBgMediaRemove').addEventListener('click', removeBackgroundMedia);
   $('btnTap').addEventListener('click', () => (S.tap ? stopTap() : startTap()));
   $('tapBtn').addEventListener('click', tapNow);
   $('tapRate').addEventListener('change', () => {
@@ -1983,6 +2027,7 @@ function boot() {
   requestAnimationFrame(tick);
   // the song used last time (same name as the saved project's) comes back after a reload
   if (J.loadSong && S.project.audioName) J.loadSong().then(f => { if (f && f.name === S.project.audioName && !S.audio) loadAudioFile(f, true); });
+  if (J.loadBackgroundFile && S.project.backgroundName) J.loadBackgroundFile().then(f => { if (f && f.name === S.project.backgroundName && !J.backgroundMedia) loadBackgroundMedia(f, true); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 J.ui = S;
