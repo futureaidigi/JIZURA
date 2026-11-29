@@ -49,6 +49,7 @@ J.THEMES = {
   horror:  { name: 'ホラー', moods: ['horror'], set: 'horror' },
   pop:     { name: 'ポップ', moods: ['pop'] },
   ballad:  { name: 'バラード', moods: ['calm', 'emotional'], koma: [0, 0, 12] },
+  june_romance: { name: 'June Romance', moods: ['calm', 'emotional', 'editorial'], koma: [0, 0, 12] },
 };
 J.THEME_ORDER = Object.keys(J.THEMES);
 
