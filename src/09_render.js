@@ -91,6 +91,16 @@ class Renderer {
         ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       }
     }
+    // ---------- user-supplied background media (preview + exports) ----------
+    const bgMedia = J.backgroundMedia;
+    if (!key && !opt.transparent && opt.layer !== 'front' && bgMedia && (bgMedia.tagName === 'IMG' ? bgMedia.complete && bgMedia.naturalWidth : bgMedia.readyState >= 2)) {
+      const mw = bgMedia.videoWidth || bgMedia.naturalWidth, mh = bgMedia.videoHeight || bgMedia.naturalHeight;
+      if (mw > 0 && mh > 0) {
+        const cover = Math.max(W / mw, H / mh), dw = mw * cover, dh = mh * cover;
+        ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+        ctx.drawImage(bgMedia, (W - dw) / 2, (H - dh) / 2, dw, dh); ctx.restore();
+      }
+    }
     // ---------- camera & chroma amounts ----------
     const u = H / 1080;
     const events = plan.events;
